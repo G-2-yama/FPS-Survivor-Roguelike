@@ -68,6 +68,7 @@ namespace BalanceSim.Editor
 
         internal static SerializedProperty SourceProperty(Object target, string path)
         {
+            target = SimValueApplier.ResolveCurveTarget(target, path);
             return target != null && !string.IsNullOrEmpty(path) ? new SerializedObject(target).FindProperty(path) : null;
         }
 
@@ -192,7 +193,7 @@ namespace BalanceSim.Editor
                 }
 
                 string[] names = DisplayNames(serialized, iterator.propertyPath);
-                double current = SimValueOverride.Read(iterator);
+                double current = SimValueOverride.Read(SourceProperty(target, iterator.propertyPath) ?? iterator);
                 string leaf = $"{names[^1]}  ({SimValueOverride.Format(iterator.propertyType, current)})";
                 string menuLabel = string.Join("/", names.Take(names.Length - 1).Append(leaf).Select(n => n.Replace('/', '／')));
                 yield return (iterator.propertyPath, menuLabel, string.Join(" > ", names), current);

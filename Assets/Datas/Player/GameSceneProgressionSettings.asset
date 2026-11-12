@@ -16,3 +16,4 @@ MonoBehaviour:
   levelUpRequiredExp: 100
   levelUpRate: 1.1
   requiredExpByLevel: []
+  experienceCurve: {fileID: 11400000, guid: 28095dcbfac34382970c369243b246cc, type: 2}

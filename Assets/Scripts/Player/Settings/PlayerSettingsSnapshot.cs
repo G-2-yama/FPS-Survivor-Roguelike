@@ -17,7 +17,7 @@ public sealed class PlayerSettingsSnapshot : IDisposable
         Control = Copy(config.Control);
         Collision = Copy(config.Collision);
         Camera = Copy(config.Camera);
-        Progression = Copy(config.Progression);
+        Progression = config.Progression.CreateRuntimeCopy();
     }
 
     /// <summary>保存されない実行時専用のSOを生成する</summary>

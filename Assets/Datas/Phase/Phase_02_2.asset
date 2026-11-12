@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PhaseData
   startTime: 150
   minSpawnCount: 300
-  spawnInterval: 0.133333333
+  spawnInterval: 0.13333334
   enemies:
   - prefab: {fileID: 6874736543859849084, guid: 94ddb9fc55dbbd940ae65109ecc5e739, type: 3}
     spawnWeight: 8

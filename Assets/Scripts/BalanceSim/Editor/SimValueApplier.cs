@@ -73,6 +73,9 @@ namespace BalanceSim.Editor
                     throw new InvalidOperationException($"{row}: 対象 {entry.TargetLabel} は対象シーン（{scene.name}）のオブジェクトではありません");
                 }
 
+                // 既存の成長設定を対象にした数値探索も、分離した曲線SOへ適用する。
+                target = ResolveCurveTarget(target, entry.PropertyPath);
+
                 var serialized = new SerializedObject(target);
                 SerializedProperty property = serialized.FindProperty(entry.PropertyPath);
                 if (property == null)
@@ -100,6 +103,15 @@ namespace BalanceSim.Editor
                 SimValueOverride.Write(property, entry.Scale ? Scaled(property, entry.Value) : entry.Value);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
+        }
+
+        internal static UnityEngine.Object ResolveCurveTarget(UnityEngine.Object target, string path)
+        {
+            if (target is PlayerProgressionSettings progression && progression.ExperienceCurve != null
+                && (path == "levelUpRequiredExp" || path == "levelUpRate"
+                    || (path != null && path.StartsWith("requiredExpByLevel.Array.data[", StringComparison.Ordinal))))
+                return progression.ExperienceCurve;
+            return target;
         }
 
         private static double Scaled(SerializedProperty property, double factor)
