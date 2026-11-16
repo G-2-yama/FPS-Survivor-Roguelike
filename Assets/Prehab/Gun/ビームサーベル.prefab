@@ -138,7 +138,7 @@ Animator:
   m_GameObject: {fileID: 678243575746802653}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 77eee11e8858afa4ba9ae18dfa44298d, type: 2}
+  m_Controller: {fileID: 9100000, guid: 241430c839dbbb9479fa9823281a4dc0, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -162,8 +162,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 427c51f8f0f44939900869445961d3e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponAnimationTiming
-  fireClip: {fileID: 7400000, guid: f5c7811951850d54c9f95107922726dd, type: 2}
-  reloadClip: {fileID: 7400000, guid: dd1700b245a231b448778d4992be99a7, type: 2}
+  fireClip: {fileID: 7400000, guid: ff762b3e1c2f4ff9a3d0e949afa7cd0d, type: 2}
+  reloadClip: {fileID: 7400000, guid: b4ad504768574a0aa4cef29fa5ba5cff, type: 2}
 --- !u!114 &7037696306183541101
 MonoBehaviour:
   m_ObjectHideFlags: 0
