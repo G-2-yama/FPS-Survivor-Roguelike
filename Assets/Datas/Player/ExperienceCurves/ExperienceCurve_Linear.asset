@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40c52fe716614e5f91b00d1b6b874d5c, type: 3}
   m_Name: ExperienceCurve_Linear
   m_EditorClassIdentifier: Assembly-CSharp::PlayerExperienceCurve
-  description: "一定増加。100レベル分を100EXPからレベルごとに30EXPずつ増加。末尾以降は一定。"
+  description: "\u4E00\u5B9A\u5897\u52A0\u3002100\u30EC\u30D9\u30EB\u5206\u3092100EXP\u304B\u3089\u30EC\u30D9\u30EB\u3054\u3068\u306B30EXP\u305A\u3064\u5897\u52A0\u3002\u672B\u5C3E\u4EE5\u964D\u306F\u4E00\u5B9A\u3002"
   levelUpRequiredExp: 100
   levelUpRate: 1.1
   requiredExpByLevel:
@@ -30,7 +30,7 @@ MonoBehaviour:
   - 430
   - 460
   - 490
-  - 520
+  - 541.6446
   - 550
   - 580
   - 610
