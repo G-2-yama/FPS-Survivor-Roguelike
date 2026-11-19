@@ -13,6 +13,9 @@ public sealed class BeamSwordProjectile : DamageBase
     private readonly HashSet<IDamageable> hitTargets = new();
     private Rigidbody body;
     private ParticleSystem[] particles;
+    private ParticleSystemRenderer[] particleRenderers;
+    private MaterialPropertyBlock opacityBlock;
+    private static readonly int OpacityId = Shader.PropertyToID("_Opacity");
     private Vector3 launchPosition;
     private Vector3 direction;
     private bool initialized;
@@ -21,6 +24,8 @@ public sealed class BeamSwordProjectile : DamageBase
     {
         body = GetComponent<Rigidbody>();
         particles = GetComponentsInChildren<ParticleSystem>(true);
+        particleRenderers = GetComponentsInChildren<ParticleSystemRenderer>(true);
+        opacityBlock = new MaterialPropertyBlock();
     }
 
     public override void Initialize(int damage, float knockback)
@@ -31,6 +36,7 @@ public sealed class BeamSwordProjectile : DamageBase
         body.position = launchPosition;
         body.rotation = transform.rotation;
         initialized = true;
+        SetOpacity(1f);
 
         // パーティクルを弾に追従させ、射程いっぱいまで斬撃が見えるようにする。
         foreach (ParticleSystem particle in particles)
@@ -81,17 +87,39 @@ public sealed class BeamSwordProjectile : DamageBase
         }
     }
 
+    private void LateUpdate()
+    {
+        if (!initialized || isReleased)
+            return;
+
+        float distance = Vector3.Distance(launchPosition, body.position);
+        SetOpacity(BeamSwordDamageFalloff.GetMultiplier(distance, fullDamageDistance, maxDistance, minimumDamageMultiplier));
+    }
+
+    private void SetOpacity(float opacity)
+    {
+        foreach (ParticleSystemRenderer particleRenderer in particleRenderers)
+        {
+            // 共有マテリアルを変更せず、弾ごとに透明度を設定する。
+            particleRenderer.GetPropertyBlock(opacityBlock);
+            opacityBlock.SetFloat(OpacityId, opacity);
+            particleRenderer.SetPropertyBlock(opacityBlock);
+        }
+    }
+
     public override void OnGet()
     {
         base.OnGet();
         initialized = false;
         hitTargets.Clear();
+        SetOpacity(1f);
     }
 
     public override void OnRelease()
     {
         initialized = false;
         hitTargets.Clear();
+        SetOpacity(1f);
         foreach (ParticleSystem particle in particles)
             particle.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
         base.OnRelease();

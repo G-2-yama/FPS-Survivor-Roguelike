@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   identity:
     weaponId: beamsword
-    displayName: "BeamSword"
-    description: "直進する斬撃弾。距離2から威力が減衰し、射程12で25%。威力50／マガジン8。"
+    displayName: BeamSword
+    description: "\u76F4\u9032\u3059\u308B\u65AC\u6483\u5F3E\u3002\u8DDD\u96E22\u304B\u3089\u5A01\u529B\u304C\u6E1B\u8870\u3057\u3001\u5C04\u7A0B12\u306725%\u3002\u5A01\u529B50\uFF0F\u30DE\u30AC\u30B8\u30F38\u3002"
     icon: {fileID: 21300000, guid: 7b84a37ed8df1644eb3a19ec3b948193, type: 3}
     artwork: {fileID: 21300000, guid: 4618367f8968837459477522f0d38564, type: 3}
   visual:
@@ -33,7 +33,7 @@ MonoBehaviour:
     knockbackForce: 30
     spreadAngle: 0
   fireRhythm:
-    fireInterval: 0.15
+    fireInterval: 0.3
     burstCount: 1
     burstInterval: 0
     chargeTime: 0

@@ -105,7 +105,7 @@ MonoBehaviour:
   speed: 20
   maxDistance: 36
   fullDamageDistance: 4
-  minimumDamageMultiplier: 0.25
+  minimumDamageMultiplier: 0.01
 --- !u!114 &8000000000000006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4961,7 +4961,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: df2660d580d351242ba514bf5df5fd35, type: 2}
+  - {fileID: 2100000, guid: 643991257359414b9e011e3e89ff7d76, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9856,7 +9856,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 75e8a024449a27b4da56288fd913555c, type: 2}
+  - {fileID: 2100000, guid: 643991257359414b9e011e3e89ff7d76, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
