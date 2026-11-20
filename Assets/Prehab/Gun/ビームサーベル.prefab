@@ -27,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 446173886130921902}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: -0.49999997}
-  m_LocalPosition: {x: -12.9, y: -0, z: 0.3}
+  m_LocalPosition: {x: -12.9, y: 0, z: 0.3}
   m_LocalScale: {x: 47.442223, y: 47.442223, z: 914.9863}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -67,7 +67,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f5e26406740d517418d45e68febc5096, type: 2}
+  - {fileID: 2100000, guid: 902496fc3baf4293938155e62013e5fb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -179,9 +179,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponBeamSwordEffect
   beamSwordEffect: {fileID: 5187665175630246775}
   playOnEnable: 1
-  bladeRoot: {fileID: 446173886130921902}
-  bladeFadeStart: 0.15
-  bladeFadeEnd: 0.65
+  bladeRoot: {fileID: 5948183658387375748}
+  swingLengthMultiplier: 0
+  swingEmissionMultiplier: 0
+  swingStrength: 0
+--- !u!114 &9000000000000041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678243575746802653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52b7ba955867464c82df43cc9b2e840d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSwingPresentation
+  finishSideOffset: 0.12
+  sourceFireClip: {fileID: 7400000, guid: ff762b3e1c2f4ff9a3d0e949afa7cd0d, type: 2}
+  rightHandFireClip: {fileID: 7400000, guid: dcbdc5a62f99452a8c49281284aa7df1, type: 2}
 --- !u!1 &1451972193383158701
 GameObject:
   m_ObjectHideFlags: 0
@@ -5164,7 +5180,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f5e26406740d517418d45e68febc5096, type: 2}
+  - {fileID: 2100000, guid: 902496fc3baf4293938155e62013e5fb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5218,18 +5234,3 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
---- !u!114 &9000000000000041
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 678243575746802653}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52b7ba955867464c82df43cc9b2e840d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::WeaponSwingPresentation
-  finishSideOffset: 0.12
-  sourceFireClip: {fileID: 7400000, guid: ff762b3e1c2f4ff9a3d0e949afa7cd0d, type: 2}
-  rightHandFireClip: {fileID: 7400000, guid: dcbdc5a62f99452a8c49281284aa7df1, type: 2}
