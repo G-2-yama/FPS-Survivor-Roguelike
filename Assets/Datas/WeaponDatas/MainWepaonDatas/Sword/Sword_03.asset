@@ -30,10 +30,10 @@ MonoBehaviour:
     triggerType: 0
   damage:
     damage: 40
-    knockbackForce: 30
+    knockbackForce: 40
     spreadAngle: 0
   fireRhythm:
-    fireInterval: 0.15
+    fireInterval: 0.08
     burstCount: 1
     burstInterval: 0
     chargeTime: 0
@@ -45,6 +45,6 @@ MonoBehaviour:
     damping: 18
     maxPitch: 20
   ammo:
-    magazineSize: 3
-    reloadTime: 1.5
+    magazineSize: 2
+    reloadTime: 0.15
   nextLevelData: {fileID: 11400000, guid: ad462f78a7202284288f5170cc9016ef, type: 2}

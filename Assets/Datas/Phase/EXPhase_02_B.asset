@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EXPhase_02_B
   m_EditorClassIdentifier: Assembly-CSharp::PhaseData
   startTime: 177.5
-  minSpawnCount: 0
+  minSpawnCount: 10
   spawnInterval: 0.25
   enemies:
   - prefab: {fileID: 3264956460053762192, guid: d55893581ad27b84ebc1a1008cc1dd50, type: 3}

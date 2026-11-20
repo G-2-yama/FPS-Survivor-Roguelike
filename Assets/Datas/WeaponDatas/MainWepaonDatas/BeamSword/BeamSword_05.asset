@@ -47,4 +47,4 @@ MonoBehaviour:
   ammo:
     magazineSize: 8
     reloadTime: 1.5
-  nextLevelData: {fileID: 0}
+  nextLevelData: {fileID: 11400000, guid: d8a6cc2dd9c64d5cad81a4c7e294fe29, type: 2}

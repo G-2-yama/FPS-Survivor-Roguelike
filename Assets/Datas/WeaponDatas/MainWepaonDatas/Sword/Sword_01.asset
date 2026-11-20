@@ -45,6 +45,6 @@ MonoBehaviour:
     damping: 18
     maxPitch: 20
   ammo:
-    magazineSize: 3
-    reloadTime: 1.5
+    magazineSize: 1
+    reloadTime: 0.25
   nextLevelData: {fileID: 11400000, guid: d83bc09d306e5ff4f9e91d0f6e30ae6f, type: 2}

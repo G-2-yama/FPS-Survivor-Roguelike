@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GameSceneProgressionSettings
   m_EditorClassIdentifier: Assembly-CSharp::PlayerProgressionSettings
   initialLevel: 1
+  experienceCurve: {fileID: 11400000, guid: f3bc9804fb0649d798d446529be26799, type: 2}
   levelUpRequiredExp: 100
   levelUpRate: 1.1
   requiredExpByLevel: []
-  experienceCurve: {fileID: 11400000, guid: 28095dcbfac34382970c369243b246cc, type: 2}
