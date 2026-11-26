@@ -8,12 +8,16 @@ public class ProjectileLauncher : MonoBehaviour
     public Sounder Sounder => sounder;
     /// <summary>発射した個体へダメージを設定する</summary>
 
-    public void Shoot(Transform shotPoint, Vector3 direction, int damage)
+    public void Shoot(Transform shotPoint, Vector3 direction, int damage) =>
+        Shoot(shotPoint, direction, damage, null);
+
+    public void Shoot(Transform shotPoint, Vector3 direction, int damage, BulletData projectileOverride)
     {
-        if (bulletData == null || bulletData.AmmpPrefab == null)
+        BulletData projectile = projectileOverride != null ? projectileOverride : bulletData;
+        if (projectile == null || projectile.AmmpPrefab == null)
             return;
 
-        PooledInstance bullet = bulletData.SpawnInstance(shotPoint, direction);
+        PooledInstance bullet = projectile.SpawnInstance(shotPoint, direction);
        
 
         if (bullet!=null)

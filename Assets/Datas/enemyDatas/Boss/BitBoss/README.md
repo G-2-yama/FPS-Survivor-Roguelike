@@ -20,13 +20,14 @@ GeneratorをHierarchyで選択してから実行すれば、そのGeneratorを�
 | OrbitBurst | 半径12mを周回 | 狙い直しながら6連射 | 0.6秒 | 0.7秒 |
 | FanShot | 停止 | 70度の5方向弾を3回 | 0.9秒 | 1.1秒 |
 | RageRing | 逆方向へ速く周回 | 水平16方向弾を2回 | 1.1秒 | 1.2秒 |
+| SpinFire | その場で毎秒180度回転 | 銃口の向きへ0.05秒間隔で60連射 | 0.85秒 | 1.0秒 |
 
-RageRingはHP50%以下で候補に追加する。残る二つも引き続き使用する。
+RageRingはHP50%以下で候補に追加する。他の行動はすべてのHP帯で候補になる。
 行動は重み付き抽選で選び、別の候補があれば連続して同じ行動を選ばない。
 距離35m以内が攻撃条件。条件外またはクールタイム中は専用Approachで接近する。初回は距離18m以内で戦闘に入る。
 予兆の開始時に本体が白く点滅する（既存WhiteFlashを利用）。
 
-弾は小型の敵弾をベースに専用化し、速度12m/s、4秒でプール返却する。BulletDataのLifetimeだけでは既存の敵弾は自動返却されないため、`TimedEnemyProjectile` で寿命を管理している。
+SpinFireは速度12m/sの小型弾を使い、`TimedEnemyProjectile` が4秒でプールへ返す。
 
-調整箇所：`BitBoss_Config` が能力値、`BitBoss_Action_*` が行動と選択条件、`BitBoss_*Shot` が弾数・角度・連射間隔、`BitBoss_Bullet` が弾速。
+調整箇所：`BitBoss_Config` が能力値、`BitBoss_Action_*` が行動と選択条件、`BitBoss_*Shot` が弾数・角度・連射間隔、`BitBoss_Bullet` と `BitBoss_SpinBullet` が弾速。
 基礎HPと行動時間は動作確認用の初期値で、ゲーム全体に対する難易度調整は未実施。

@@ -88,21 +88,30 @@ public static class BitBossExampleEditor
 
         var state = new SerializedObject(boss);
         SerializedProperty actions = state.FindProperty("actions");
-        Check(actions.arraySize == 3, "3種類の行動");
+        Check(actions.arraySize == 4, "4種類の行動");
+        bool hasSpinFire = false;
         for (int i = 0; i < actions.arraySize; i++)
         {
             var action = actions.GetArrayElementAtIndex(i).objectReferenceValue as BossActionDefinition;
             Check(action != null && action.Attack != null, "行動と攻撃参照");
             Check(action.IsEligible(12f, 0.25f), "低HPでの行動候補");
-            Check(action.IsEligible(12f, 1f) == (i != 2), "全周弾はHP半分以下のみ");
-            if (i != 1) Check(action.Movement != null, "周回移動参照");
-            else Check(action.Movement == null, "扇状射撃中は停止");
+            Check(action.IsEligible(12f, 1f) == (action.name != "BitBoss_Action_RageRing"), "全周弾はHP半分以下のみ");
+            Check((action.Movement == null) == (action.name == "BitBoss_Action_FanShot"), "行動ごとの移動参照");
+            if (action.name == "BitBoss_Action_SpinFire")
+            {
+                Check(action.Movement is SpinInPlaceMovement && action.Attack is ForwardRapidFirePattern,
+                    "回転連射の移動と攻撃参照");
+                var spinBullet = new SerializedObject(action.Attack).FindProperty("projectileOverride").objectReferenceValue as BulletData;
+                Check(spinBullet != null && spinBullet.AmmpPrefab != null &&
+                    spinBullet.AmmpPrefab.GetComponent<TimedEnemyProjectile>() != null, "回転連射の弾と寿命管理");
+                hasSpinFire = true;
+            }
         }
+        Check(hasSpinFire, "回転連射を行動候補に登録");
         var launcher = new SerializedObject(attack).FindProperty("launcher").objectReferenceValue as ProjectileLauncher;
         Check(launcher != null, "発射担当");
         var bullet = new SerializedObject(launcher).FindProperty("bulletData").objectReferenceValue as BulletData;
-        Check(bullet != null && bullet.AmmpPrefab != null && bullet.Speed == 12f, "専用弾設定");
-        Check(bullet.AmmpPrefab.GetComponent<TimedEnemyProjectile>() != null, "弾の寿命管理");
+        Check(bullet != null && bullet.AmmpPrefab != null && bullet.Speed == 12f, "通常の弾設定");
         var normal = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Datas/enemyDatas/TestEnemy/Bit_00.prefab");
         Check(normal != null && normal.GetComponent<BossCombatController>() == null, "通常Bitからの独立");
         Debug.Log("BitBossExample: PASS (prefab, status, action references, HP gates, projectile lifetime, original Bit)");

@@ -4,7 +4,7 @@ using UnityEngine.Events;
 
 /// <summary>戦闘Stateから更新され、移動と攻撃を組み合わせた行動を選択・実行する</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(EnemyBrain), typeof(Enemy))]
-public sealed class BossCombatController : MonoBehaviour
+public sealed partial class BossCombatController : MonoBehaviour
 {
     public enum ActionStage { Idle, Telegraph, Executing, Recovery }
 
@@ -22,8 +22,11 @@ public sealed class BossCombatController : MonoBehaviour
     private Enemy enemy;
     private readonly Dictionary<BossActionDefinition, float> readyTimes = new();
     private BossActionDefinition lastAction;
-    private float stageEndsAt;
-    private bool attackStarted;
+    private readonly StateMachine<BossActionState> actionStateMachine = new();
+    private IdleState idleState;
+    private TelegraphState telegraphState;
+    private ExecutingState executingState;
+    private RecoveryState recoveryState;
 
     private static readonly List<BossCombatController> activeBosses = new();
     public static IReadOnlyList<BossCombatController> ActiveBosses => activeBosses;
@@ -40,13 +43,18 @@ public sealed class BossCombatController : MonoBehaviour
     }
 
     public BossActionDefinition CurrentAction { get; private set; }
-    public ActionStage Stage { get; private set; }
+    public ActionStage Stage => actionStateMachine.CurrentState?.Stage ?? ActionStage.Idle;
     public bool IsDead => enemy != null && enemy.Health != null && enemy.Health.IsDead;
 
     private void Awake()
     {
         brain = GetComponent<EnemyBrain>();
         enemy = GetComponent<Enemy>();
+        idleState = new IdleState(this);
+        telegraphState = new TelegraphState(this);
+        executingState = new ExecutingState(this);
+        recoveryState = new RecoveryState(this);
+        actionStateMachine.ChangeState(idleState);
     }
 
     /// <summary>プールから取得した際に、前回の行動とクールタイムを破棄する</summary>
@@ -61,14 +69,9 @@ public sealed class BossCombatController : MonoBehaviour
     /// <summary>State離脱・死亡・無効化時に行動と攻撃を中断する</summary>
     public void StopCombat()
     {
-        if (CurrentAction != null)
-        {
-            readyTimes[CurrentAction] = Time.time + CurrentAction.Cooldown;
-            lastAction = CurrentAction;
-        }
-        CurrentAction = null;
-        Stage = ActionStage.Idle;
-        attackStarted = false;
+        FinishAction();
+        if (actionStateMachine.CurrentState != idleState)
+            actionStateMachine.ChangeState(idleState);
         if (brain == null) brain = GetComponent<EnemyBrain>();
         if (brain == null) return;
         brain.Attack?.CancelAttack();
@@ -83,67 +86,15 @@ public sealed class BossCombatController : MonoBehaviour
             return;
         }
 
-        Transform target = brain.Target;
-        Vector3 targetPosition = EnemyBrainRunner.GetTargetPosition(target);
-        float distance = Vector3.Distance(brain.CachedTransform.position, targetPosition);
-        float healthRatio = (float)enemy.Health.CurrentHP / enemy.Health.MaxHP;
+        actionStateMachine.Update();
+    }
 
-        if (Stage == ActionStage.Idle)
-        {
-            CurrentAction = SelectAction(distance, healthRatio);
-            if (CurrentAction == null)
-            {
-                Move(waitingMovement, target, targetPosition);
-                return;
-            }
-            Stage = ActionStage.Telegraph;
-            stageEndsAt = Time.time + CurrentAction.TelegraphDuration;
-            StopMovement();
-            onTelegraph.Invoke();
-            return;
-        }
-
-        if (Stage == ActionStage.Telegraph)
-        {
-            StopMovement();
-            if (Time.time < stageEndsAt) return;
-            Stage = ActionStage.Executing;
-            stageEndsAt = Time.time + CurrentAction.ExecutionDuration;
-            attackStarted = false;
-            onExecution.Invoke();
-            return;
-        }
-
-        if (Stage == ActionStage.Executing)
-        {
-            if (!attackStarted)
-            {
-                // 攻撃できない設定のまま永久に待機しない。移動だけの行動も許容する。
-                if (CurrentAction.Attack != null
-                    && (brain.Attack == null || !brain.Attack.TryAttack(CurrentAction.Attack, 0f)))
-                {
-                    BeginRecovery();
-                    return;
-                }
-                attackStarted = true;
-            }
-            if (Time.time >= stageEndsAt && (brain.Attack == null || !brain.Attack.IsAttacking))
-            {
-                BeginRecovery();
-                return;
-            }
-            Move(CurrentAction.Movement, target, targetPosition);
-            return;
-        }
-
-        StopMovement();
-        if (Time.time >= stageEndsAt)
-        {
-            readyTimes[CurrentAction] = Time.time + CurrentAction.Cooldown;
-            lastAction = CurrentAction;
-            CurrentAction = null;
-            Stage = ActionStage.Idle;
-        }
+    private void FinishAction()
+    {
+        if (CurrentAction == null) return;
+        readyTimes[CurrentAction] = Time.time + CurrentAction.Cooldown;
+        lastAction = CurrentAction;
+        CurrentAction = null;
     }
 
     private BossActionDefinition SelectAction(float distance, float healthRatio)
@@ -178,15 +129,6 @@ public sealed class BossCombatController : MonoBehaviour
         return action != null && (!excludeLast || action != lastAction)
             && action.IsEligible(distance, healthRatio)
             && (!readyTimes.TryGetValue(action, out float readyAt) || Time.time >= readyAt);
-    }
-
-    private void BeginRecovery()
-    {
-        brain.Attack?.CancelAttack();
-        StopMovement();
-        Stage = ActionStage.Recovery;
-        stageEndsAt = Time.time + CurrentAction.RecoveryDuration;
-        onRecovery.Invoke();
     }
 
     private void Move(MovementPattern movement, Transform target, Vector3 targetPosition)

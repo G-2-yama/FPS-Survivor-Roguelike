@@ -465,6 +465,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5ba4d9a6b69f4c528bf54e268185de35, type: 2}
   - {fileID: 11400000, guid: dd560daa7ea048128045d6a18a464269, type: 2}
   - {fileID: 11400000, guid: 42ce70fca1a74492a4e35e466eda0ba8, type: 2}
+  - {fileID: 11400000, guid: cbcf7522972c41fa912238728ac071ec, type: 2}
   waitingMovement: {fileID: 11400000, guid: fe38e5f01a7b460f8a0409778812e8ca, type: 2}
   avoidImmediateRepeat: 1
   onTelegraph:
