@@ -8,8 +8,14 @@ public class EnemyGenerator : MonoBehaviour
 {
     [SerializeField] private List<PhaseData> phases;
 
+    [Header("Endless Loop")]
+    [SerializeField, Tooltip("エンドレスで最終Phaseに到達した瞬間に戻るPhase。Phases内の最終Phaseより前のアセットを指定。未指定なら最終Phaseを継続")]
+    private PhaseData endlessLoopStartPhase;
+
     private int currentPhaseIndex;
     private PhaseData currentPhase;
+    private int endlessLoopStartIndex;
+    private double phaseTimeOffset;
     private readonly PhaseDpsTracker phaseDps = new PhaseDpsTracker();
     public float CurrentHpMultiplier { get; private set; } = 1f;
     public double PreviousNormalDps => phaseDps.PreviousNormalDps;
@@ -47,6 +53,8 @@ public class EnemyGenerator : MonoBehaviour
 
         currentPhaseIndex = 0;
         currentPhase = phases[0];
+        endlessLoopStartIndex = endlessLoopStartPhase != null ? phases.IndexOf(endlessLoopStartPhase) : -1;
+        phaseTimeOffset = 0d;
         phaseDps.BeginPhase(currentPhase.IsExPhase, currentPhase.StartTime);
         UpdateHpMultiplier();
 
@@ -73,13 +81,27 @@ public class EnemyGenerator : MonoBehaviour
 
     private void AdvancePhase(float elapsedTime)
     {
-        // 最終Phaseに到達したら同じ設定で生成を継続する（エンドレスの旧仕様）。
-        while (currentPhaseIndex + 1 < phases.Count && elapsedTime >= phases[currentPhaseIndex + 1].StartTime)
+        while (currentPhaseIndex + 1 < phases.Count)
         {
-            Debug.Log("フェーズ: " + currentPhaseIndex + " -> " + (currentPhaseIndex + 1));
-            currentPhaseIndex++;
+            int nextPhaseIndex = currentPhaseIndex + 1;
+            double nextPhaseTime = phaseTimeOffset + phases[nextPhaseIndex].StartTime;
+
+            if (elapsedTime < nextPhaseTime)
+                return;
+
+            // 最終Phaseを折り返し地点にする。Timerは戻さず、周回後の境界時刻をずらす。
+            if (nextPhaseIndex == phases.Count - 1 && timer.IsUnlimited &&
+                endlessLoopStartIndex >= 0 && endlessLoopStartIndex < nextPhaseIndex &&
+                phases[endlessLoopStartIndex].StartTime < phases[nextPhaseIndex].StartTime)
+            {
+                nextPhaseIndex = endlessLoopStartIndex;
+                phaseTimeOffset = nextPhaseTime - phases[nextPhaseIndex].StartTime;
+            }
+
+            Debug.Log("フェーズ: " + currentPhaseIndex + " -> " + nextPhaseIndex);
+            currentPhaseIndex = nextPhaseIndex;
             currentPhase = phases[currentPhaseIndex];
-            phaseDps.BeginPhase(currentPhase.IsExPhase, currentPhase.StartTime);
+            phaseDps.BeginPhase(currentPhase.IsExPhase, nextPhaseTime);
             UpdateHpMultiplier();
         }
     }
@@ -123,9 +145,10 @@ public class EnemyGenerator : MonoBehaviour
 
             // 出現間隔の待機中でも、EXや大群の開始時刻で生成設定を切り替える。
             PhaseData waitingPhase = currentPhase;
+            double waitingPhaseTimeOffset = phaseTimeOffset;
             float nextSpawnAt = timer.ElapsedTime + waitingPhase.SpawnInterval;
             do { yield return null; }
-            while (currentPhase == waitingPhase && timer.ElapsedTime < nextSpawnAt);
+            while (currentPhase == waitingPhase && phaseTimeOffset == waitingPhaseTimeOffset && timer.ElapsedTime < nextSpawnAt);
         }
     }
     /// <summary>活動中の敵一覧から返却する個体を除く</summary>

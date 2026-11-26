@@ -34,6 +34,12 @@ public class CombatState : IState
 
     public void Update()
     {
+        if (enemy.BossCombat != null && enemy.BossCombat.isActiveAndEnabled)
+        {
+            enemy.BossCombat.TickCombat();
+            return;
+        }
+
         Transform target = enemy.Target;
         if (target == null)
             return;
@@ -64,6 +70,7 @@ public class CombatState : IState
 
     public void Exit()
     {
+        enemy.BossCombat?.StopCombat();
         enemy.Attack?.CancelAttack();
     }
 }

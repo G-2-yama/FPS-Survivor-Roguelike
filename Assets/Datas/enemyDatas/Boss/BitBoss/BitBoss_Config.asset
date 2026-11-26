@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ecb5ac5017fd44fa58fe74e6207a5f, type: 3}
+  m_Name: BitBoss_Config
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyConfig
+  MaxHp: 1500
+  damagelange: 1
+  knockbackResistance: 1
+  knockbackDuration: 0.2
+  knockbackCooldown: 2.5
+  engagedistance: 18
+  chaseMovedata: {fileID: 11400000, guid: fe38e5f01a7b460f8a0409778812e8ca, type: 2}
+  combatMovedata: {fileID: 11400000, guid: eae4ce3cbb134824b9d65773c7d47606, type: 2}
+  AttackPower: 8
+  AttackInterval: 3
+  AttackPattern: {fileID: 11400000, guid: 07d22bd3a29a499883bfee002eeb5e26, type: 2}
+  isExEnemy: 1

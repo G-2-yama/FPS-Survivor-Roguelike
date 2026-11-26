@@ -181,6 +181,7 @@ public class Enemy : PoolableObject, IDamageable
         if (isDead) return;
 
         isDead = true;
+        enemyBrain.BossCombat?.StopCombat();
         contactTarget?.Invalidate();
         OnAnyKilled?.Invoke();
 

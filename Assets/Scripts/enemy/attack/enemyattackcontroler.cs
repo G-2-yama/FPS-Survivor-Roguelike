@@ -15,11 +15,17 @@ public class EnemyAttackController : MonoBehaviour
     public Transform ShotPoint => shotPoint;
     public ProjectileLauncher Launcher => launcher;
     public int AttackPower => config != null ? config.AttackPower : 0;
+    public bool IsAttacking => currentAttackRoutine != null;
 
     public bool CanAttack()
     {
+        return CanAttack(config != null ? config.AttackPattern : null);
+    }
+
+    private bool CanAttack(AttackPattern pattern)
+    {
         return config != null
-            && config.AttackPattern != null
+            && pattern != null
             && shotPoint != null
             && launcher != null
             && CurrentTarget != null
@@ -29,11 +35,22 @@ public class EnemyAttackController : MonoBehaviour
 
     public void TryAttack()
     {
-        if (!CanAttack())
-            return;
+        if (config != null) TryAttack(config.AttackPattern, config.AttackInterval);
+    }
 
-        nextAttackTime = Time.time + config.AttackInterval;
-        currentAttackRoutine = StartCoroutine(RunPattern());
+    /// <summary>共有Configを変更せず、指定した行動の攻撃を一度だけ開始する</summary>
+    public bool TryAttack(AttackPattern pattern, float interval)
+    {
+        if (!CanAttack(pattern)) return false;
+        nextAttackTime = Time.time + Mathf.Max(0f, interval);
+        currentAttackRoutine = StartCoroutine(RunPattern(pattern));
+        return true;
+    }
+
+    public void ResetAttackCooldown()
+    {
+        CancelAttack();
+        nextAttackTime = 0f;
     }
 
     public void CancelAttack()
@@ -45,9 +62,15 @@ public class EnemyAttackController : MonoBehaviour
         currentAttackRoutine = null;
     }
 
-    private IEnumerator RunPattern()
+    private IEnumerator RunPattern(AttackPattern pattern)
     {
-        yield return config.AttackPattern.Execute(new AttackContext(this));
-        currentAttackRoutine = null;
+        try
+        {
+            yield return pattern.Execute(new AttackContext(this));
+        }
+        finally
+        {
+            currentAttackRoutine = null;
+        }
     }
 }

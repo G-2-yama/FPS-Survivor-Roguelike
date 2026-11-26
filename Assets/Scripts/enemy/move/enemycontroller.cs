@@ -23,6 +23,7 @@ public class EnemyBrain : MonoBehaviour
     public float EngageDistance { get; private set; }
     public Transform Target => targetProvider?.CurrentTarget;
     public EnemyAttackController Attack => attack;
+    public BossCombatController BossCombat { get; private set; }
     public Animator Animator => animator;
 
     public EnemyAnimationEffect UniqueAnimation => uniqueAnimation;
@@ -48,6 +49,7 @@ public class EnemyBrain : MonoBehaviour
     private void Awake()
     {
         cachedTransform = transform;
+        BossCombat = GetComponent<BossCombatController>();
         ResetEngageDistance();
         canThin = gameObject.layer == LayerMask.NameToLayer("Enemy");
         stateMachine = new StateMachine<IState>();
@@ -66,6 +68,7 @@ public class EnemyBrain : MonoBehaviour
 
     internal void Tick(int step)
     {
+        if (BossCombat != null && BossCombat.IsDead) return;
         TickSteps = Mathf.Clamp(step - LastTickStep, 1, EnemyBrainRunner.ThinInterval);
         LastTickStep = step;
         stateMachine.Update();
@@ -134,6 +137,7 @@ public class EnemyBrain : MonoBehaviour
 
     public void ResetBrain()
     {
+        BossCombat?.ResetCombat();
         ResetEngageDistance();
         if (animator != null)
         {
