@@ -460,6 +460,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9501370c6d0742faa31caf4a92ab3cda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossCombatController
+  displayName: Bit
   actions:
   - {fileID: 11400000, guid: 5ba4d9a6b69f4c528bf54e268185de35, type: 2}
   - {fileID: 11400000, guid: dd560daa7ea048128045d6a18a464269, type: 2}

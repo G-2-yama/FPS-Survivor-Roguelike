@@ -8,6 +8,8 @@ public sealed class BossCombatController : MonoBehaviour
 {
     public enum ActionStage { Idle, Telegraph, Executing, Recovery }
 
+    [SerializeField, Tooltip("画面上部のHPバーに表示するボス名")]
+    private string displayName;
     [SerializeField] private List<BossActionDefinition> actions = new();
     [SerializeField, Tooltip("選択できる行動がない間の移動。未設定なら停止")]
     private MovementPattern waitingMovement;
@@ -22,6 +24,20 @@ public sealed class BossCombatController : MonoBehaviour
     private BossActionDefinition lastAction;
     private float stageEndsAt;
     private bool attackStarted;
+
+    private static readonly List<BossCombatController> activeBosses = new();
+    public static IReadOnlyList<BossCombatController> ActiveBosses => activeBosses;
+    public string DisplayName => string.IsNullOrWhiteSpace(displayName)
+        ? gameObject.name.Replace("(Clone)", "").Trim() : displayName;
+    public Health Health => enemy != null ? enemy.Health : null;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRegistry() => activeBosses.Clear();
+
+    private void OnEnable()
+    {
+        if (!activeBosses.Contains(this)) activeBosses.Add(this);
+    }
 
     public BossActionDefinition CurrentAction { get; private set; }
     public ActionStage Stage { get; private set; }
@@ -188,5 +204,9 @@ public sealed class BossCombatController : MonoBehaviour
         brain.Rb.angularVelocity = Vector3.zero;
     }
 
-    private void OnDisable() => StopCombat();
+    private void OnDisable()
+    {
+        activeBosses.Remove(this);
+        StopCombat();
+    }
 }
