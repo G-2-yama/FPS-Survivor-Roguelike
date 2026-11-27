@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossActionDefinition
   Movement: {fileID: 11400000, guid: 7ab5f616602d4df38f4cdcab1eb5dbe5, type: 2}
   Attack: {fileID: 11400000, guid: e8a36fcc5f7e40baa9de0d62602e1ea3, type: 2}
-  TelegraphDuration: 0.85
+  TelegraphDuration: 0.2
   ExecutionDuration: 3
-  RecoveryDuration: 1
-  Cooldown: 5
+  RecoveryDuration: 0.2
+  Cooldown: 0.1
   MinDistance: 0
   MaxDistance: 35
   MinHealthRatio: 0

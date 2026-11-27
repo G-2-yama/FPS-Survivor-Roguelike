@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9e434738c364d1f9288d8935dbc8b04, type: 3}
   m_Name: BitBoss_Action_FanShot
   m_EditorClassIdentifier: Assembly-CSharp::BossActionDefinition
-  Movement: {fileID: 0}
+  Movement: {fileID: 11400000, guid: b02b6fe697715534f8cd3aae20905fc6, type: 2}
   Attack: {fileID: 11400000, guid: 672897da36ac4f769845b6173a9dcd1f, type: 2}
-  TelegraphDuration: 0.9
+  TelegraphDuration: 0.2
   ExecutionDuration: 1.4
-  RecoveryDuration: 1.1
-  Cooldown: 2
+  RecoveryDuration: 0.2
+  Cooldown: 0.1
   MinDistance: 0
   MaxDistance: 35
   MinHealthRatio: 0

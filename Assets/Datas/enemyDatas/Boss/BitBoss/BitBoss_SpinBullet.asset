@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BulletData
   Speed: 12
   Lifetime: 4
-  AmmpPrefab: {fileID: 7491390756978583155, guid: d09f938cb62f49b0b0e1bf74abdc0179, type: 3}
+  AmmpPrefab: {fileID: 3338841769763293187, guid: a80825ce676f962408f6127ceb116df1, type: 3}
   EffectPrefab: {fileID: 0}
