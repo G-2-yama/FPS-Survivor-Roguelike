@@ -15,6 +15,6 @@ MonoBehaviour:
   displayName: BeamSword
   description: "直進する距離減衰斬撃弾を放つBeamSwordを装備する"
   icon: {fileID: 21300000, guid: 4618367f8968837459477522f0d38564, type: 3}
-  rarity: 4
+  rarity: 2
   weight: 10
   target: {fileID: 11400000, guid: 76801205a47249fdb080306ff9d78a97, type: 2}

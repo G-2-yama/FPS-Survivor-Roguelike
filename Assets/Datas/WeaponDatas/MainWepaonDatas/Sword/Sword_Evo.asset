@@ -29,11 +29,11 @@ MonoBehaviour:
     autoReload: 1
     triggerType: 1
   damage:
-    damage: 50
+    damage: 60
     knockbackForce: 40
     spreadAngle: 0
   fireRhythm:
-    fireInterval: 0.08
+    fireInterval: 0.25
     burstCount: 1
     burstInterval: 0
     chargeTime: 0
