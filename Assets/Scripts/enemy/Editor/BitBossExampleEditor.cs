@@ -6,13 +6,20 @@ using UnityEngine;
 public static class BitBossExampleEditor
 {
     public const string PrefabPath = "Assets/Datas/enemyDatas/Boss/BitBoss/BitBoss.prefab";
+    private const string ExPrefabPath = "Assets/Datas/enemyDatas/Boss/BitBoss ex/BitBossex.prefab";
     private const string MenuPath = "Tools/Enemy/Bitボスを1体生成 (Play中)";
+    private const string ExMenuPath = "Tools/Enemy/BitボスEXを1体生成 (Play中)";
 
     [MenuItem(MenuPath)]
-    public static void Spawn()
+    public static void Spawn() => Spawn(PrefabPath);
+
+    [MenuItem(ExMenuPath)]
+    public static void SpawnEx() => Spawn(ExPrefabPath);
+
+    private static void Spawn(string prefabPath)
     {
         if (!EditorApplication.isPlaying) throw new InvalidOperationException("GameSceneをPlayしてから実行してください");
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
         GameObject player = GameObject.FindWithTag("Player");
         EnemyGenerator generator = Selection.activeGameObject != null
             ? Selection.activeGameObject.GetComponent<EnemyGenerator>() : null;
@@ -67,10 +74,11 @@ public static class BitBossExampleEditor
         active.GetArrayElementAtIndex(index).objectReferenceValue = spawned.GameObject;
         generatorState.ApplyModifiedPropertiesWithoutUndo();
         Selection.activeGameObject = spawned.GameObject;
-        Debug.Log("BitBossを生成しました（HP 1500、HP半分以下で全方位射撃を追加）", spawned.GameObject);
+        Debug.Log($"{prefab.name}を生成しました（HP 1500、HP半分以下で全方位射撃を追加）", spawned.GameObject);
     }
 
     [MenuItem(MenuPath, true)]
+    [MenuItem(ExMenuPath, true)]
     private static bool CanSpawn() => EditorApplication.isPlaying;
 
     [MenuItem("Tools/Enemy/Bitボス設定を検証")]
