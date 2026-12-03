@@ -6,7 +6,7 @@ using UnityEngine;
 public static class BitBossExampleEditor
 {
     public const string PrefabPath = "Assets/Datas/enemyDatas/Boss/BitBoss/BitBoss.prefab";
-    private const string ExPrefabPath = "Assets/Datas/enemyDatas/Boss/BitBoss ex/BitBossex.prefab";
+    private const string ExPrefabPath = "Assets/Datas/enemyDatas/Boss/BitBossEX/BitBossex.prefab";
     private const string MenuPath = "Tools/Enemy/Bitボスを1体生成 (Play中)";
     private const string ExMenuPath = "Tools/Enemy/BitボスEXを1体生成 (Play中)";
 
@@ -74,7 +74,7 @@ public static class BitBossExampleEditor
         active.GetArrayElementAtIndex(index).objectReferenceValue = spawned.GameObject;
         generatorState.ApplyModifiedPropertiesWithoutUndo();
         Selection.activeGameObject = spawned.GameObject;
-        Debug.Log($"{prefab.name}を生成しました（HP 1500、HP半分以下で全方位射撃を追加）", spawned.GameObject);
+        Debug.Log($"{prefab.name}を生成しました（HP {spawned.Enemy.Health.MaxHP}、HP半分以下で全方位射撃を追加）", spawned.GameObject);
     }
 
     [MenuItem(MenuPath, true)]
@@ -91,8 +91,13 @@ public static class BitBossExampleEditor
         var attack = prefab.GetComponent<EnemyAttackController>();
         Check(prefab.GetComponent<Enemy>() != null && brain != null && boss != null && attack != null, "必須部品");
         Check(brain.Config != null && brain.Config.MaxHp == 1500 && brain.Config.KnockbackResistance == 1f, "ボス能力値");
-        foreach (Component owner in new Component[] { prefab.GetComponent<Enemy>(), brain, attack })
-            Check(new SerializedObject(owner).FindProperty("config").objectReferenceValue == brain.Config, "能力値参照の一致");
+        ValidateConfigReferences(prefab, brain.Config);
+
+        GameObject exPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ExPrefabPath);
+        Check(exPrefab != null, "EX Prefab");
+        var exConfig = AssetDatabase.LoadAssetAtPath<EnemyConfig>("Assets/Datas/enemyDatas/Boss/BitBossEX/BitBossEX_Config.asset");
+        Check(exConfig != null && exConfig != brain.Config, "EX専用の能力値");
+        ValidateConfigReferences(exPrefab, exConfig);
 
         var state = new SerializedObject(boss);
         SerializedProperty actions = state.FindProperty("actions");
@@ -104,7 +109,7 @@ public static class BitBossExampleEditor
             Check(action != null && action.Attack != null, "行動と攻撃参照");
             Check(action.IsEligible(12f, 0.25f), "低HPでの行動候補");
             Check(action.IsEligible(12f, 1f) == (action.name != "BitBoss_Action_RageRing"), "全周弾はHP半分以下のみ");
-            Check((action.Movement == null) == (action.name == "BitBoss_Action_FanShot"), "行動ごとの移動参照");
+            Check(action.Movement != null, "行動ごとの移動参照");
             if (action.name == "BitBoss_Action_SpinFire")
             {
                 Check(action.Movement is SpinInPlaceMovement && action.Attack is ForwardRapidFirePattern,
@@ -122,7 +127,15 @@ public static class BitBossExampleEditor
         Check(bullet != null && bullet.AmmpPrefab != null && bullet.Speed == 12f, "通常の弾設定");
         var normal = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Datas/enemyDatas/TestEnemy/Bit_00.prefab");
         Check(normal != null && normal.GetComponent<BossCombatController>() == null, "通常Bitからの独立");
-        Debug.Log("BitBossExample: PASS (prefab, status, action references, HP gates, projectile lifetime, original Bit)");
+        Debug.Log("BitBossExample: PASS (prefab, normal and EX configs, action references, HP gates, projectile lifetime, original Bit)");
+    }
+
+    private static void ValidateConfigReferences(GameObject prefab, EnemyConfig config)
+    {
+        foreach (Component owner in new Component[] {
+            prefab.GetComponent<Enemy>(), prefab.GetComponent<EnemyBrain>(), prefab.GetComponent<EnemyAttackController>() })
+            Check(owner != null && new SerializedObject(owner).FindProperty("config").objectReferenceValue == config,
+                prefab.name + ": 能力値参照の一致");
     }
 
     private static void Check(bool condition, string message)

@@ -1175,6 +1175,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyGenerator
   phases:
   - {fileID: 11400000, guid: ba837c6208fb4e70a1c425b30711bb5c, type: 2}
+  - {fileID: 11400000, guid: 9d39f8e26e192674c93184f99cb5f549, type: 2}
+  - {fileID: 11400000, guid: 9d39f8e26e192674c93184f99cb5f549, type: 2}
   endlessLoopStartPhase: {fileID: 0}
   spawnRadius: 18
   spawnDirections:
