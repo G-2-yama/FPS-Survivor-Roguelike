@@ -13,6 +13,8 @@ public sealed partial class BossCombatController : MonoBehaviour
     [SerializeField] private List<BossActionDefinition> actions = new();
     [SerializeField, Tooltip("選択できる行動がない間の移動。未設定なら停止")]
     private MovementPattern waitingMovement;
+    [SerializeField, Tooltip("Iscombatをボスの行動段階に合わせ、行動待機時はidleに戻す")]
+    private bool animateCombatActions;
     [SerializeField] private bool avoidImmediateRepeat = true;
     [SerializeField] private UnityEvent onTelegraph = new();
     [SerializeField] private UnityEvent onExecution = new();
@@ -44,7 +46,30 @@ public sealed partial class BossCombatController : MonoBehaviour
 
     public BossActionDefinition CurrentAction { get; private set; }
     public ActionStage Stage => actionStateMachine.CurrentState?.Stage ?? ActionStage.Idle;
+    public bool AnimateCombatActions => animateCombatActions;
     public bool IsDead => enemy != null && enemy.Health != null && enemy.Health.IsDead;
+
+    private static readonly int CombatAnimation = Animator.StringToHash("Iscombat");
+    private static readonly int IdleAnimation = Animator.StringToHash("Base Layer.idle");
+    private static readonly int ActionExecutingAnimation = Animator.StringToHash("ActionExecuting");
+    private static readonly int SwingSpeedAnimation = Animator.StringToHash("SwingSpeed");
+
+    private void SetActionAnimation(bool inAction, bool returnToIdle = false, bool executing = false)
+    {
+        if (!animateCombatActions) return;
+        Animator animator = brain.Animator;
+        if (animator == null || !animator.isActiveAndEnabled) return;
+
+        animator.SetBool(CombatAnimation, inAction);
+        if (executing)
+            animator.SetFloat(SwingSpeedAnimation, CurrentAction?.Attack is HandBossSlashPattern slash ? slash.SwingSpeedMultiplier : 1f);
+        animator.SetBool(ActionExecutingAnimation, executing);
+        if (returnToIdle && animator.isInitialized && animator.HasState(0, IdleAnimation)
+            && (animator.IsInTransition(0) || animator.GetCurrentAnimatorStateInfo(0).fullPathHash != IdleAnimation))
+        {
+            animator.Play(IdleAnimation, 0, 0f);
+        }
+    }
 
     private void Awake()
     {

@@ -37,7 +37,11 @@ public class MinimapManager : MonoBehaviour
     [SerializeField] private Color exEnemyIconColor = new Color(1f, 0.65f, 0.05f, 1f);
 
 
+    [SerializeField] private Color bossIconColor = new Color(1f, 0.25f, 0.45f, 1f);
+    [SerializeField, Min(1f)] private float bossIconSize = 15f;
+
     private SourceIcons[] sourceIcons;
+    private SourceIcons bossIcons;
 
     private int currentStamp;
 
@@ -57,11 +61,22 @@ public class MinimapManager : MonoBehaviour
                 };
             }
         }
+
+        var bossIconMesh = CreateIconMesh("Boss Minimap Icons");
+        bossIconMesh.SetupDiamond(bossIconColor, bossIconSize);
+        bossIcons = new SourceIcons
+        {
+            iconMesh = bossIconMesh,
+            transforms = new TransformAccessArray(4)
+        };
     }
 
 
     private void OnDestroy()
     {
+        if (bossIcons != null && bossIcons.transforms.isCreated)
+            bossIcons.transforms.Dispose();
+
         if (sourceIcons == null)
         {
             return;
@@ -100,27 +115,43 @@ public class MinimapManager : MonoBehaviour
             }
 
             CollectTargets(icons, sources[s].generator);
-            RemoveUnseenTargets(icons);
+            UpdateIcons(icons, playerPosition);
+        }
 
-            MinimapIconMesh iconMesh = icons.iconMesh;
+        foreach (var boss in BossCombatController.ActiveBosses)
+        {
+            if (boss == null || boss.Health == null || boss.Health.IsDead) continue;
+            if (bossIcons.indices.TryGetValue(boss.gameObject, out int index))
+                bossIcons.seenStamps[index] = currentStamp;
+            else
+                AddTarget(bossIcons, boss.gameObject, bossIconColor);
+        }
+        UpdateIcons(bossIcons, playerPosition);
+    }
 
-            IconVertexJob job = new IconVertexJob
+    private void UpdateIcons(SourceIcons icons, Vector3 playerPosition)
+    {
+        RemoveUnseenTargets(icons);
+        MinimapIconMesh iconMesh = icons.iconMesh;
+        int count = icons.transforms.length;
+        var vertices = iconMesh.PrepareVertices(count, icons.iconColors);
+        if (count > 0)
+        {
+            var job = new IconVertexJob
             {
                 playerPosition = playerPosition,
                 displayRange = displayRange,
                 minimapRadius = minimapRadius,
                 cornerMin = iconMesh.CornerMin,
                 cornerMax = iconMesh.CornerMax,
+                diamond = iconMesh.Diamond,
                 maxIcons = MinimapIconMesh.MaxIcons,
-                vertices = iconMesh.PrepareVertices(icons.transforms.length, icons.iconColors)
+                vertices = vertices
             };
-
             job.ScheduleReadOnly(icons.transforms, 64).Complete();
-
-            iconMesh.ApplyIcons();
         }
+        iconMesh.ApplyIcons();
     }
-
 
     private void CollectTargets(SourceIcons icons, EnemyGenerator generator)
     {
@@ -146,14 +177,22 @@ public class MinimapManager : MonoBehaviour
                 continue;
             }
 
-            icons.indices.Add(target, icons.targets.Count);
-            icons.targets.Add(target);
-            icons.seenStamps.Add(currentStamp);
-            bool isExEnemy = target.TryGetComponent(out EnemyBrain brain)
-                && brain.Config != null && brain.Config.IsExEnemy;
-            icons.iconColors.Add(isExEnemy ? (Color32)exEnemyIconColor : (Color32)icons.iconMesh.color);
-            icons.transforms.Add(target.transform);
+            bool hasBrain = target.TryGetComponent(out EnemyBrain brain);
+            if (hasBrain && brain.BossCombat != null) continue;
+
+            bool isExEnemy = hasBrain && brain.Config != null && brain.Config.IsExEnemy;
+            AddTarget(icons, target, isExEnemy ? exEnemyIconColor : icons.iconMesh.color);
         }
+    }
+
+
+    private void AddTarget(SourceIcons icons, GameObject target, Color32 color)
+    {
+        icons.indices.Add(target, icons.targets.Count);
+        icons.targets.Add(target);
+        icons.seenStamps.Add(currentStamp);
+        icons.iconColors.Add(color);
+        icons.transforms.Add(target.transform);
     }
 
 
@@ -190,20 +229,25 @@ public class MinimapManager : MonoBehaviour
     {
         RectTransform prefabRect = prefab.GetComponent<RectTransform>();
 
-        GameObject meshObj = new GameObject(prefab.name, typeof(RectTransform));
+        var iconMesh = CreateIconMesh(prefab.name);
+        iconMesh.rectTransform.anchorMin = prefabRect.anchorMin;
+        iconMesh.rectTransform.anchorMax = prefabRect.anchorMax;
+        iconMesh.Setup(prefab.GetComponent<Image>(), prefabRect);
+        return iconMesh;
+    }
+
+    private MinimapIconMesh CreateIconMesh(string meshName)
+    {
+        GameObject meshObj = new GameObject(meshName, typeof(RectTransform));
         meshObj.layer = iconParent.gameObject.layer;
 
         RectTransform meshRect = (RectTransform)meshObj.transform;
         meshRect.SetParent(iconParent, false);
-        meshRect.anchorMin = prefabRect.anchorMin;
-        meshRect.anchorMax = prefabRect.anchorMax;
+        meshRect.anchorMin = meshRect.anchorMax = new Vector2(0.5f, 0.5f);
         meshRect.anchoredPosition = Vector2.zero;
         meshRect.sizeDelta = Vector2.zero;
 
-        MinimapIconMesh iconMesh = meshObj.AddComponent<MinimapIconMesh>();
-        iconMesh.Setup(prefab.GetComponent<Image>(), prefabRect);
-
-        return iconMesh;
+        return meshObj.AddComponent<MinimapIconMesh>();
     }
 
 
@@ -215,6 +259,7 @@ public class MinimapManager : MonoBehaviour
         public float minimapRadius;
         public Vector2 cornerMin;
         public Vector2 cornerMax;
+        public bool diamond;
         public int maxIcons;
 
         [WriteOnly, NativeDisableParallelForRestriction]
@@ -244,6 +289,16 @@ public class MinimapManager : MonoBehaviour
                 x = x / magnitude * minimapRadius;
                 y = y / magnitude * minimapRadius;
             }
+            if (diamond)
+            {
+                int first = index * 4;
+                vertices[first] = new Vector3(x + cornerMin.x, y, 0f);
+                vertices[first + 1] = new Vector3(x, y + cornerMax.y, 0f);
+                vertices[first + 2] = new Vector3(x + cornerMax.x, y, 0f);
+                vertices[first + 3] = new Vector3(x, y + cornerMin.y, 0f);
+                return;
+            }
+
 
 
             // ÉAÉCÉRÉìè„ï˚å¸ÇPlayerÇ÷å¸ÇØÇÈ

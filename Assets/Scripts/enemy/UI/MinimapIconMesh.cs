@@ -21,6 +21,7 @@ public class MinimapIconMesh : MaskableGraphic
 
     public Vector2 CornerMin { get; private set; }
     public Vector2 CornerMax { get; private set; }
+    public bool Diamond { get; private set; }
 
     public override Texture mainTexture =>
         sprite != null ? sprite.texture : s_WhiteTexture;
@@ -63,6 +64,15 @@ public class MinimapIconMesh : MaskableGraphic
             colors[v + 3] = iconColor;
         }
         return vertices;
+    }
+
+    public void SetupDiamond(Color iconColor, float size)
+    {
+        Diamond = true;
+        color = iconColor;
+        raycastTarget = false;
+        CornerMax = Vector2.one * (size * 0.5f);
+        CornerMin = -CornerMax;
     }
 
 

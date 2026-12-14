@@ -22,6 +22,8 @@ public sealed partial class BossCombatController
     {
         public IdleState(BossCombatController boss) : base(boss, ActionStage.Idle) { }
 
+        public override void Enter() => Boss.SetActionAnimation(false, returnToIdle: true);
+
         public override void Update()
         {
             Transform target = Boss.brain.Target;
@@ -49,6 +51,7 @@ public sealed partial class BossCombatController
         public override void Enter()
         {
             endsAt = Time.time + Boss.CurrentAction.TelegraphDuration;
+            Boss.SetActionAnimation(true);
             Boss.StopMovement();
             Boss.onTelegraph.Invoke();
         }
@@ -72,6 +75,7 @@ public sealed partial class BossCombatController
         {
             endsAt = Time.time + Boss.CurrentAction.ExecutionDuration;
             attackStarted = false;
+            Boss.SetActionAnimation(true, executing: true);
             Boss.onExecution.Invoke();
         }
 
@@ -113,6 +117,7 @@ public sealed partial class BossCombatController
             Boss.brain.Attack?.CancelAttack();
             Boss.StopMovement();
             endsAt = Time.time + Boss.CurrentAction.RecoveryDuration;
+            Boss.SetActionAnimation(false);
             Boss.onRecovery.Invoke();
         }
 

@@ -30,7 +30,7 @@ public class BulletData : ScriptableObject
         }
 
         Rigidbody rb = spawned.Body;
-        if (rb != null)
+        if (rb != null && !rb.isKinematic)
         {
             rb.linearVelocity = direction * Speed;
         }

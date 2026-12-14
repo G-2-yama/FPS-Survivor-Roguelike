@@ -19,8 +19,8 @@ public class CombatState : IState
        
         if (enemy.Animator != null)
         {
-           
-            enemy.Animator.SetBool("Iscombat", true);
+            var boss = enemy.BossCombat;
+            enemy.Animator.SetBool("Iscombat", boss == null || !boss.isActiveAndEnabled || !boss.AnimateCombatActions);
         }
         if (enemy.PoseSwitcher != null)
         {

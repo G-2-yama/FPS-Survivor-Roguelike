@@ -7,14 +7,19 @@ public static class BitBossExampleEditor
 {
     public const string PrefabPath = "Assets/Datas/enemyDatas/Boss/BitBoss/BitBoss.prefab";
     private const string ExPrefabPath = "Assets/Datas/enemyDatas/Boss/BitBoss ex/BitBossex.prefab";
+    public const string HandPrefabPath = "Assets/Datas/enemyDatas/Boss/HandBoss/HandBoss.prefab";
     private const string MenuPath = "Tools/Enemy/Bitボスを1体生成 (Play中)";
     private const string ExMenuPath = "Tools/Enemy/BitボスEXを1体生成 (Play中)";
+    private const string HandMenuPath = "Tools/Enemy/Handボスを1体生成 (Play中)";
 
     [MenuItem(MenuPath)]
     public static void Spawn() => Spawn(PrefabPath);
 
     [MenuItem(ExMenuPath)]
     public static void SpawnEx() => Spawn(ExPrefabPath);
+
+    [MenuItem(HandMenuPath)]
+    public static void SpawnHand() => Spawn(HandPrefabPath);
 
     private static void Spawn(string prefabPath)
     {
@@ -36,7 +41,7 @@ public static class BitBossExampleEditor
             }
         }
         if (prefab == null || player == null || generator == null || PoolManager.Instance == null)
-            throw new InvalidOperationException("BitBoss、Player、敵Generator、PoolManagerが必要です");
+            throw new InvalidOperationException("ボスPrefab、Player、敵Generator、PoolManagerが必要です");
 
         // 生成器の候補位置に加えて、大型化したボス全体の空間を確認する。
         Vector3 position = default;
@@ -74,11 +79,12 @@ public static class BitBossExampleEditor
         active.GetArrayElementAtIndex(index).objectReferenceValue = spawned.GameObject;
         generatorState.ApplyModifiedPropertiesWithoutUndo();
         Selection.activeGameObject = spawned.GameObject;
-        Debug.Log($"{prefab.name}を生成しました（HP 1500、HP半分以下で全方位射撃を追加）", spawned.GameObject);
+        Debug.Log($"{prefab.name}を生成しました（HP {spawned.Enemy.Health.MaxHP}）", spawned.GameObject);
     }
 
     [MenuItem(MenuPath, true)]
     [MenuItem(ExMenuPath, true)]
+    [MenuItem(HandMenuPath, true)]
     private static bool CanSpawn() => EditorApplication.isPlaying;
 
     [MenuItem("Tools/Enemy/Bitボス設定を検証")]
