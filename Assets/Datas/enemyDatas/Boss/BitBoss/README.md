@@ -29,5 +29,6 @@ RageRingはHP50%以下で候補に追加する。他の行動はすべてのHP�
 
 SpinFireは速度12m/sの小型弾を使い、`TimedEnemyProjectile` が4秒でプールへ返す。
 
-調整箇所：`BitBoss_Config` が能力値、`BitBoss_Action_*` が行動と選択条件、`BitBoss_*Shot` が弾数・角度・連射間隔、`BitBoss_Bullet` と `BitBoss_SpinBullet` が弾速。
+通常版の能力値は `BitBoss_Config.asset`、EX版の能力値は `../BitBossEX/BitBossEX_Config.asset` で調整する。
+`BitBoss_Action_*` で行動と選択条件、`BitBoss_Move_*` で移動、`BitBoss_Attack_*` で弾数・角度・連射間隔、`BitBoss_Bullet` と `BitBoss_SpinBullet` で弾速を調整する。
 基礎HPと行動時間は動作確認用の初期値で、ゲーム全体に対する難易度調整は未実施。

@@ -1177,7 +1177,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a6bacb5e545642f1b7bb1b30ceba2b61, type: 2}
   - {fileID: 11400000, guid: 22ebc8b29b8091b48ac5f41b3959d7fe, type: 2}
   - {fileID: 11400000, guid: ba837c6208fb4e70a1c425b30711bb5c, type: 2}
+<<<<<<< HEAD
   - {fileID: 11400000, guid: c37b5b509dde49da954d69342b11dc35, type: 2}
+=======
+  - {fileID: 11400000, guid: 9d39f8e26e192674c93184f99cb5f549, type: 2}
+  - {fileID: 11400000, guid: 9d39f8e26e192674c93184f99cb5f549, type: 2}
+>>>>>>> 79b1c7c187d86777b1accf8b86e6f1f9f6aeb39b
   endlessLoopStartPhase: {fileID: 0}
   spawnRadius: 18
   spawnDirections:

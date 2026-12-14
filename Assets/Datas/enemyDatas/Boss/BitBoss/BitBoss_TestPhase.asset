@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6e91b89dfeca2f46b06bb2ed5b0b175, type: 3}
   m_Name: BitBoss_TestPhase
   m_EditorClassIdentifier: Assembly-CSharp::PhaseData
+<<<<<<< HEAD
   startTime: 239
+=======
+  startTime: 120
+>>>>>>> 79b1c7c187d86777b1accf8b86e6f1f9f6aeb39b
   minSpawnCount: 1
   spawnInterval: 120
   enemies:
